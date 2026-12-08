@@ -1,233 +1,314 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: const FirebaseOptions(
-      apiKey: "AIzaSyBZQksZyYBDeHJxLMpeoe1qAF0S0xNaTco",
-      appId: "1:43787917850:web:7f45bc50a7b1f97e048fa3",
-      messagingSenderId: "43787917850",
-      projectId: "barber-booking-3f3cb",
-      storageBucket: "barber-booking-3f3cb.firebasestorage.app",
-    ),
-  );
-  runApp(const BarberApp());
-}
+void main() => runApp(const ElinsFrisorApp());
 
-class BarberApp extends StatelessWidget {
-  const BarberApp({super.key});
-
+class ElinsFrisorApp extends StatelessWidget {
+  const ElinsFrisorApp({super.key});
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: "Elin's Frisør - Jæren",
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
-        primaryColor: Colors.amber,
-        scaffoldBackgroundColor: const Color(0xFF121212),
-        colorScheme: const ColorScheme.dark(primary: Colors.amber),
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        primaryColor: const Color(0xFFD4AF37),
+        scaffoldBackgroundColor: const Color(0xFF0F0F0F),
+        colorScheme: const ColorScheme.dark(primary: Color(0xFFD4AF37), surface: Color(0xFF1A1A1A)),
+        useMaterial3: true,
       ),
-      home: const MainScreen(),
+      home: const SalonHomeScreen(),
     );
   }
 }
 
-class MainScreen extends StatefulWidget {
-  const MainScreen({super.key});
-
+class SalonHomeScreen extends StatefulWidget {
+  const SalonHomeScreen({super.key});
   @override
-  State<MainScreen> createState() => _MainScreenState();
+  State<SalonHomeScreen> createState() => _SalonHomeScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
-  bool isNo = true;
-  int tab = 0;
-  bool unlocked = false;
+class _SalonHomeScreenState extends State<SalonHomeScreen> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+  String _filter = 'ALLE';
+  List<Map<String, String>> bookings = [];
 
-  final nameCtrl = TextEditingController();
-  final phoneCtrl = TextEditingController();
-  final pinCtrl = TextEditingController();
+  final List<Map<String, String>> services = [
+    {'name': 'Herreklipp & Styling', 'sub': 'Klassisk klipp med saks og maskin', 'time': '30 min', 'price': '450 kr', 'cat': 'HERRE', 'img': 'https://unsplash.com'},
+    {'name': 'Skin Fade / Taper Fade', 'sub': 'Sømløs overgang fra 0 mm med presis finish', 'time': '45 min', 'price': '500 kr', 'cat': 'HERRE', 'img': 'https://unsplash.com'},
+    {'name': 'Skjeggtrim & Knivbarbering', 'sub': 'Forming av skjegg og varme omslag', 'time': '25 min', 'price': '280 kr', 'cat': 'HERRE', 'img': 'https://unsplash.com'},
+    {'name': 'Kombi: Herreklipp + Skjegg', 'sub': 'Full pakke med klipp, fade og skjegg', 'time': '55 min', 'price': '680 kr', 'cat': 'HERRE', 'img': 'https://unsplash.com'},
+    {'name': 'Barneklipp (under 12 år)', 'sub': 'Stilig klipp for barn og ungdom', 'time': '25 min', 'price': '350 kr', 'cat': 'HERRE', 'img': 'https://unsplash.com'},
+    {'name': 'Dameklipp, Vask & Føn', 'sub': 'Skreddersydd klipp inkl. vask og føn', 'time': '45 min', 'price': '690 kr', 'cat': 'DAME', 'img': 'https://unsplash.com'},
+    {'name': 'Langt hår & Layers', 'sub': 'Oppklipping for volum og bevegelse', 'time': '60 min', 'price': '790 kr', 'cat': 'DAME', 'img': 'https://unsplash.com'},
+    {'name': 'Bob / Kort Dameklipp', 'sub': 'Moderne klipp for kort eller skulderlangt hår', 'time': '50 min', 'price': '720 kr', 'cat': 'DAME', 'img': 'https://unsplash.com'},
+    {'name': 'Pannelugg / Stuss', 'sub': 'Oppfriskning av lugg eller slitte tupper', 'time': '20 min', 'price': '250 kr', 'cat': 'DAME', 'img': 'https://unsplash.com'},
+  ];
 
-  DateTime date = DateTime.now();
-  String barber = 'Elias';
-  int srvIdx = 0;
-  String time = '14:00';
-  bool isLoading = false;
+  final List<Map<String, String>> catalog = [
+    {'name': 'Mid Skin Fade', 'cat': 'HERRE', 'tag': 'HERRE • POPULÆR', 'desc': 'Skarp fade på sidene med tekstur på toppen.', 'price': '500 kr', 'time': '45 min', 'img': 'https://unsplash.com'},
+    {'name': 'Textured Lob & Layers', 'cat': 'DAME', 'tag': 'DAME • MODERNE', 'desc': 'Skulderlang oppklippet frisyre med naturlig fall.', 'price': '720 kr', 'time': '50 min', 'img': 'https://unsplash.com'},
+    {'name': 'Classic Scissor Cut', 'cat': 'HERRE', 'tag': 'HERRE • KLASSISK', 'desc': 'Naturlig og tidløs klipp utført med saks.', 'price': '450 kr', 'time': '30 min', 'img': 'https://unsplash.com'},
+    {'name': 'Long Layered Blowout', 'cat': 'DAME', 'tag': 'DAME • VOLUM', 'desc': 'Myke etasjer i langt hår kombinert med glansfull føn.', 'price': '790 kr', 'time': '60 min', 'img': 'https://unsplash.com'},
+    {'name': 'Textured French Crop', 'cat': 'HERRE', 'tag': 'HERRE • TREND', 'desc': 'Kort, strukturert topp med skarp pannelugg.', 'price': '500 kr', 'time': '45 min', 'img': 'https://unsplash.com'},
+    {'name': 'Curtain Bangs & Waves', 'cat': 'DAME', 'tag': 'DAME • ELEGANT', 'desc': 'Gardinslugg som rammer inn ansiktet med myke bølger.', 'price': '690 kr', 'time': '45 min', 'img': 'https://unsplash.com'},
+  ];
 
-  final bookingsRef = FirebaseFirestore.instance.collection('bookings');
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 4, vsync: this);
+  }
 
-  Future<void> save() async {
-    if (nameCtrl.text.isEmpty || phoneCtrl.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(isNo ? 'Fyll ut navn og telefon' : 'Enter name and phone'), backgroundColor: Colors.red),
-      );
-      return;
-    }
+  void _book(String name, String price, String time) {
+    final nameCtrl = TextEditingController();
+    final phoneCtrl = TextEditingController();
+    DateTime date = DateTime.now().add(const Duration(days: 1));
+    TimeOfDay tod = const TimeOfDay(hour: 10, minute: 0);
 
-    setState(() => isLoading = true);
-    final dStr = '${date.day}/${date.month}/${date.year}';
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) => AlertDialog(
+          backgroundColor: const Color(0xFF1A1A1A),
+          title: Text('Bestill: $name', style: const TextStyle(color: Color(0xFFD4AF37))),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Pris: $price • Tid: $time'),
+                const SizedBox(height: 12),
+                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Ditt navn', border: OutlineInputBorder())),
+                const SizedBox(height: 10),
+                TextField(controller: phoneCtrl, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Telefon (+47)', border: OutlineInputBorder())),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('Dato: ${date.day}.${date.month}.${date.year}'),
+                  trailing: const Icon(Icons.calendar_today, color: Color(0xFFD4AF37)),
+                  onTap: () async {
+                    final p = await showDatePicker(context: ctx, initialDate: date, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 60)));
+                    if (p != null) setS(() => date = p);
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('Tid: ${tod.format(ctx)}'),
+                  trailing: const Icon(Icons.access_time, color: Color(0xFFD4AF37)),
+                  onTap: () async {
+                    final p = await showTimePicker(context: ctx, initialTime: tod);
+                    if (p != null) setS(() => tod = p);
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Avbryt')),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: Colors.black),
+              onPressed: () {
+                if (nameCtrl.text.isEmpty || phoneCtrl.text.isEmpty) return;
+                setState(() => bookings.add({'c': nameCtrl.text, 'p': phoneCtrl.text, 's': name, 'pr': price, 'd': '${date.day}.${date.month} kl ${tod.format(ctx)}'}));
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Time bekreftet!'), backgroundColor: Colors.green));
+              },
+              child: const Text('Bekreft'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-    try {
-      final existing = await bookingsRef
-          .where('date', isEqualTo: dStr)
-          .where('time', isEqualTo: time)
-          .where('barber', isEqualTo: barber)
-          .get();
+  void _admin() {
+    final pin = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A1A),
+        title: const Text('Admin PIN', style: TextStyle(color: Color(0xFFD4AF37))),
+        content: TextField(controller: pin, obscureText: true, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'PIN (1234)')),
+        actions: [
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: Colors.black),
+            onPressed: () {
+              if (pin.text == '1234') {
+                Navigator.pop(ctx);
+                showModalBottomSheet(
+                  context: context,
+                  backgroundColor: const Color(0xFF141414),
+                  builder: (_) => ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      const Text('Bestillinger', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFFD4AF37))),
+                      const Divider(),
+                      if (bookings.isEmpty) const Text('Ingen bestillinger ennå.'),
+                      ...bookings.map((b) => ListTile(title: Text('${b['c']} (${b['p']})'), subtitle: Text('${b['s']} • ${b['d']}'), trailing: Text(b['pr']!))),
+                    ],
+                  ),
+                );
+              }
+            },
+            child: const Text('Logg inn'),
+          )
+        ],
+      ),
+    );
+  }
 
-      if (existing.docs.isNotEmpty) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(isNo ? 'Dette tidspunktet er opptatt!' : 'Time slot already booked!'), backgroundColor: Colors.orange),
-          );
-        }
-        setState(() => isLoading = false);
-        return;
-      }
-
-      final srvs = isNo
-          ? ['Hårklipp (350 kr)', 'Skjegg (200 kr)', 'Full pakke (500 kr)']
-          : ['Haircut (350 NOK)', 'Beard (200 NOK)', 'Full Package (500 NOK)'];
-
-      await bookingsRef.add({
-        'name': nameCtrl.text,
-        'phone': phoneCtrl.text,
-        'barber': barber,
-        'service': srvs[srvIdx],
-        'date': dStr,
-        'time': time,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-
-      nameCtrl.clear();
-      phoneCtrl.clear();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(isNo ? 'Bestilling bekreftet!' : 'Booking confirmed!'), backgroundColor: Colors.green),
+  Widget _serviceList(String cat) {
+    final list = services.where((s) => s['cat'] == cat).toList();
+    return ListView.builder(
+      padding: const EdgeInsets.all(14),
+      itemCount: list.length,
+      itemBuilder: (_, i) {
+        final s = list[i];
+        return Card(
+          color: const Color(0xFF1A1A1A),
+          margin: const EdgeInsets.only(bottom: 12),
+          clipBehavior: Clip.antiAlias,
+          child: Row(
+            children: [
+              SizedBox(width: 95, height: 105, child: Image.network(s['img']!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.content_cut, color: Color(0xFFD4AF37)))),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(s['name']!, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                      Text(s['sub']!, style: const TextStyle(color: Colors.grey, fontSize: 12), maxLines: 2),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('${s['price']} • ${s['time']}', style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 13)),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(horizontal: 12)),
+                            onPressed: () => _book(s['name']!, s['price']!, s['time']!),
+                            child: const Text('Bestill', style: TextStyle(fontWeight: FontWeight.bold)),
+                          ),
+                        ],
+                      )
+                    ],
+                  ),
+                ),
+              )
+            ],
+          ),
         );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
-        );
-      }
-    }
-    setState(() => isLoading = false);
+      },
+    );
+  }
+
+  Widget _catalogTab() {
+    final list = _filter == 'ALLE' ? catalog : catalog.where((c) => c['cat'] == _filter).toList();
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: ['ALLE', 'HERRE', 'DAME'].map((f) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ChoiceChip(
+                label: Text(f == 'ALLE' ? 'Alle' : (f == 'HERRE' ? 'Herre' : 'Dame')),
+                selected: _filter == f,
+                selectedColor: const Color(0xFFD4AF37),
+                labelStyle: TextStyle(color: _filter == f ? Colors.black : Colors.white, fontWeight: FontWeight.bold),
+                onSelected: (_) => setState(() => _filter = f),
+              ),
+            )).toList(),
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.all(14),
+            itemCount: list.length,
+            itemBuilder: (_, i) {
+              final c = list[i];
+              return Card(
+                color: const Color(0xFF1A1A1A),
+                margin: const EdgeInsets.only(bottom: 16),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: 200, width: double.infinity, child: Image.network(c['img']!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.content_cut, size: 40))),
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(c['tag']!, style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 11, fontWeight: FontWeight.bold)),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(c['name']!, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                              Text(c['price']!, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFFD4AF37))),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(c['desc']!, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: Colors.black),
+                              onPressed: () => _book(c['name']!, c['price']!, c['time']!),
+                              child: const Text('Velg denne frisyren & Bestill', style: TextStyle(fontWeight: FontWeight.bold)),
+                            ),
+                          )
+                        ],
+                      ),
+                    )
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final barbers = ['Elias', 'Omar', 'Sander'];
-    final srvs = isNo
-        ? ['Hårklipp (350 kr)', 'Skjegg (200 kr)', 'Full pakke (500 kr)']
-        : ['Haircut (350 NOK)', 'Beard (200 NOK)', 'Full Package (500 NOK)'];
-    final times = ['10:00', '11:30', '13:00', '14:00', '15:30', '17:00'];
-
     return Scaffold(
       appBar: AppBar(
-        title: Text(isNo ? 'Elias Frisør' : 'Elias Barber'),
-        actions: [
-          TextButton(
-            onPressed: () => setState(() => isNo = !isNo),
-            child: Text(isNo ? 'EN' : 'NO', style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold)),
-          )
-        ],
+        backgroundColor: const Color(0xFF141414),
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text("Elin's Frisør", style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold)),
+            Text("Herre & Damefrisør • Sentralt på Jæren", style: TextStyle(fontSize: 12, color: Colors.grey)),
+          ],
+        ),
+        actions: [IconButton(icon: const Icon(Icons.admin_panel_settings, color: Color(0xFFD4AF37)), onPressed: _admin)],
+        bottom: TabBar(
+          controller: _tabController,
+          isScrollable: true,
+          indicatorColor: const Color(0xFFD4AF37),
+          labelColor: const Color(0xFFD4AF37),
+          tabs: const [Tab(text: 'HERREFRISØR'), Tab(text: 'DAMEFRISØR'), Tab(text: 'KATALOG'), Tab(text: 'OM OSS')],
+        ),
       ),
-      body: tab == 0
-          ? SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TextField(controller: nameCtrl, decoration: InputDecoration(labelText: isNo ? 'Fullt navn' : 'Full Name', border: const OutlineInputBorder())),
-                  const SizedBox(height: 10),
-                  TextField(controller: phoneCtrl, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: isNo ? 'Telefonnummer' : 'Phone Number', border: const OutlineInputBorder())),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    children: barbers.map((b) => ChoiceChip(label: Text(b), selected: barber == b, onSelected: (_) => setState(() => barber = b))).toList(),
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<int>(
-                    value: srvIdx,
-                    decoration: const InputDecoration(border: OutlineInputBorder()),
-                    items: List.generate(srvs.length, (i) => DropdownMenuItem(value: i, child: Text(srvs[i]))),
-                    onChanged: (v) => setState(() => srvIdx = v!),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                    onPressed: () async {
-                      final d = await showDatePicker(context: context, initialDate: date, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 30)));
-                      if (d != null) setState(() => date = d);
-                    },
-                    child: Text('${date.day}/${date.month}/${date.year}'),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    children: times.map((t) => ChoiceChip(label: Text(t), selected: time == t, onSelected: (_) => setState(() => time = t))).toList(),
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: isLoading ? null : save,
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.amber, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 14)),
-                    child: isLoading ? const CircularProgressIndicator() : Text(isNo ? 'BEKREFT BESTILLING' : 'CONFIRM BOOKING', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  ),
-                ],
-              ),
-            )
-          : !unlocked
-              ? Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      TextField(controller: pinCtrl, obscureText: true, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'PIN (1234)', border: OutlineInputBorder())),
-                      const SizedBox(height: 12),
-                      ElevatedButton(
-                        onPressed: () {
-                          if (pinCtrl.text == '1234') setState(() => unlocked = true);
-                        },
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.amber, foregroundColor: Colors.black),
-                        child: const Text('LOGIN'),
-                      ),
-                    ],
-                  ),
-                )
-              : StreamBuilder<QuerySnapshot>(
-                  stream: bookingsRef.orderBy('createdAt', descending: true).snapshots(),
-                  builder: (context, snapshot) {
-                    if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-                    final docs = snapshot.data!.docs;
-                    if (docs.isEmpty) return Center(child: Text(isNo ? 'Ingen bestillinger ennå' : 'No bookings yet'));
-                    return ListView.builder(
-                      itemCount: docs.length,
-                      itemBuilder: (ctx, i) {
-                        final doc = docs[i];
-                        final b = doc.data() as Map<String, dynamic>;
-                        return Card(
-                          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          child: ListTile(
-                            title: Text('${b['name']} (${b['date']} - ${b['time']})'),
-                            subtitle: Text('${b['service']} | ${b['barber']} | ${b['phone']}'),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.delete, color: Colors.red),
-                              onPressed: () => bookingsRef.doc(doc.id).delete(),
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: tab,
-        selectedItemColor: Colors.amber,
-        onTap: (i) => setState(() => tab = i),
-        items: [
-          BottomNavigationBarItem(icon: const Icon(Icons.cut), label: isNo ? 'Bestill' : 'Book'),
-          BottomNavigationBarItem(icon: const Icon(Icons.lock), label: 'Admin'),
+      body: TabBarView(
+        controller: _tabController,
+        children: [
+          _serviceList('HERRE'),
+          _serviceList('DAME'),
+          _catalogTab(),
+          const Padding(
+            padding: EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Elin's Frisør - Jæren", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFD4AF37))),
+                SizedBox(height: 10),
+                Text("Profesjonell herre- og damefrisør sentralt på Jæren (4352 Kleppe).\n\nÅpningstider:\nMan - Fre: 09:00 - 18:00\nLørdag: 10:00 - 15:00", style: TextStyle(height: 1.5)),
+              ],
+            ),
+          ),
         ],
       ),
     );

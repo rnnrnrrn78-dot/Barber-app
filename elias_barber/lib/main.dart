@@ -43,9 +43,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     {'n': 'VIP Klipp & Vask', 'cat': 'HERRE', 't': '60 min', 'pr': '700 kr', 'img': 'assets/images/m3.jpg'},
     {'n': 'Dameklipp & Styling', 'cat': 'DAME', 't': '60 min', 'pr': '750 kr', 'img': 'assets/images/w1.jpg'},
     {'n': 'Farge & Kur', 'cat': 'DAME', 't': '90 min', 'pr': '1100 kr', 'img': 'assets/images/w2.jpg'},
+    {'n': 'Barneklipp (Gutt/Jente)', 'cat': 'BARN', 't': '30 min', 'pr': '350 kr', 'img': 'assets/images/k1.jpg'},
+    {'n': 'Barneklipp & Design', 'cat': 'BARN', 't': '40 min', 'pr': '400 kr', 'img': 'assets/images/k2.jpg'},
+    {'n': 'Ungdomsklipp (13-18 år)', 'cat': 'UNGDOM', 't': '35 min', 'pr': '400 kr', 'img': 'assets/images/u1.jpg'},
+    {'n': 'Ungdom Skin Fade', 'cat': 'UNGDOM', 't': '45 min', 'pr': '450 kr', 'img': 'assets/images/u2.jpg'},
   ];
   List<Map<String, String>> bookings = [];
-  final List<String> availableImages = ['assets/images/m1.jpg', 'assets/images/m2.jpg', 'assets/images/m3.jpg', 'assets/images/w1.jpg', 'assets/images/w2.jpg'];
+  final List<String> availableImages = ['assets/images/m1.jpg', 'assets/images/m2.jpg', 'assets/images/m3.jpg', 'assets/images/w1.jpg', 'assets/images/w2.jpg', 'assets/images/k1.jpg', 'assets/images/k2.jpg', 'assets/images/u1.jpg', 'assets/images/u2.jpg'];
 
   @override
   void initState() {
@@ -263,7 +267,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 TextField(controller: nC, decoration: const InputDecoration(labelText: 'Navn')),
                 TextField(controller: tC, decoration: const InputDecoration(labelText: 'Tid')),
                 TextField(controller: prC, decoration: const InputDecoration(labelText: 'Pris')),
-                DropdownButton<String>(value: cat, items: ['HERRE', 'DAME'].map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(), onChanged: (v) => setD(() => cat = v!)),
+                DropdownButton<String>(value: cat, items: ['HERRE', 'DAME', 'UNGDOM', 'BARN'].map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(), onChanged: (v) => setD(() => cat = v!)),
                 DropdownButton<String>(value: img, items: availableImages.asMap().entries.map((e) => DropdownMenuItem(value: e.value, child: Text('Bilde ${e.key + 1}'))).toList(), onChanged: (v) => setD(() => img = v!)),
               ],
             ),
@@ -301,13 +305,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         children: [
           Column(
             children: [
-              Row(
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: ['ALLE', 'HERRE', 'DAME'].map((f) => Padding(
+                children: ['ALLE', 'HERRE', 'DAME', 'UNGDOM', 'BARN'].map((f) => Padding(
                   padding: const EdgeInsets.all(6),
                   child: ChoiceChip(label: Text(f), selected: _filter == f, selectedColor: const Color(0xFFD4AF37), onSelected: (_) => setState(() => _filter = f)),
                 )).toList(),
-              ),
+              )),
               Expanded(
                 child: ListView.builder(
                   padding: const EdgeInsets.all(12),

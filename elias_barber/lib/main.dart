@@ -33,24 +33,24 @@ class _SalonHomeScreenState extends State<SalonHomeScreen> with SingleTickerProv
   List<Map<String, String>> bookings = [];
 
   final List<Map<String, String>> services = [
-    {'name': 'Herreklipp & Styling', 'sub': 'Klassisk klipp med saks og maskin', 'time': '30 min', 'price': '450 kr', 'cat': 'HERRE', 'img': 'https://unsplash.com'},
-    {'name': 'Skin Fade / Taper Fade', 'sub': 'Sømløs overgang fra 0 mm med presis finish', 'time': '45 min', 'price': '500 kr', 'cat': 'HERRE', 'img': 'https://unsplash.com'},
-    {'name': 'Skjeggtrim & Knivbarbering', 'sub': 'Forming av skjegg og varme omslag', 'time': '25 min', 'price': '280 kr', 'cat': 'HERRE', 'img': 'https://unsplash.com'},
-    {'name': 'Kombi: Herreklipp + Skjegg', 'sub': 'Full pakke med klipp, fade og skjegg', 'time': '55 min', 'price': '680 kr', 'cat': 'HERRE', 'img': 'https://unsplash.com'},
-    {'name': 'Barneklipp (under 12 år)', 'sub': 'Stilig klipp for barn og ungdom', 'time': '25 min', 'price': '350 kr', 'cat': 'HERRE', 'img': 'https://unsplash.com'},
-    {'name': 'Dameklipp, Vask & Føn', 'sub': 'Skreddersydd klipp inkl. vask og føn', 'time': '45 min', 'price': '690 kr', 'cat': 'DAME', 'img': 'https://unsplash.com'},
-    {'name': 'Langt hår & Layers', 'sub': 'Oppklipping for volum og bevegelse', 'time': '60 min', 'price': '790 kr', 'cat': 'DAME', 'img': 'https://unsplash.com'},
-    {'name': 'Bob / Kort Dameklipp', 'sub': 'Moderne klipp for kort eller skulderlangt hår', 'time': '50 min', 'price': '720 kr', 'cat': 'DAME', 'img': 'https://unsplash.com'},
-    {'name': 'Pannelugg / Stuss', 'sub': 'Oppfriskning av lugg eller slitte tupper', 'time': '20 min', 'price': '250 kr', 'cat': 'DAME', 'img': 'https://unsplash.com'},
+    {'name': 'Herreklipp & Styling', 'sub': 'Klassisk klipp med saks og maskin', 'time': '30 min', 'price': '450 kr', 'cat': 'HERRE', 'img': 'assets/images/m1.jpg'},
+    {'name': 'Skin Fade / Taper Fade', 'sub': 'Sømløs overgang fra 0 mm med presis finish', 'time': '45 min', 'price': '500 kr', 'cat': 'HERRE', 'img': 'assets/images/m2.jpg'},
+    {'name': 'Skjeggtrim & Knivbarbering', 'sub': 'Forming av skjegg og varme omslag', 'time': '25 min', 'price': '280 kr', 'cat': 'HERRE', 'img': 'assets/images/m3.jpg'},
+    {'name': 'Kombi: Herreklipp + Skjegg', 'sub': 'Full pakke med klipp, fade og skjegg', 'time': '55 min', 'price': '680 kr', 'cat': 'HERRE', 'img': 'assets/images/w1.jpg'},
+    {'name': 'Barneklipp (under 12 år)', 'sub': 'Stilig klipp for barn og ungdom', 'time': '25 min', 'price': '350 kr', 'cat': 'HERRE', 'img': 'assets/images/w2.jpg'},
+    {'name': 'Dameklipp, Vask & Føn', 'sub': 'Skreddersydd klipp inkl. vask og føn', 'time': '45 min', 'price': '690 kr', 'cat': 'DAME', 'img': 'assets/images/m1.jpg'},
+    {'name': 'Langt hår & Layers', 'sub': 'Oppklipping for volum og bevegelse', 'time': '60 min', 'price': '790 kr', 'cat': 'DAME', 'img': 'assets/images/m2.jpg'},
+    {'name': 'Bob / Kort Dameklipp', 'sub': 'Moderne klipp for kort eller skulderlangt hår', 'time': '50 min', 'price': '720 kr', 'cat': 'DAME', 'img': 'assets/images/m3.jpg'},
+    {'name': 'Pannelugg / Stuss', 'sub': 'Oppfriskning av lugg eller slitte tupper', 'time': '20 min', 'price': '250 kr', 'cat': 'DAME', 'img': 'assets/images/w1.jpg'},
   ];
 
   final List<Map<String, String>> catalog = [
-    {'name': 'Mid Skin Fade', 'cat': 'HERRE', 'tag': 'HERRE • POPULÆR', 'desc': 'Skarp fade på sidene med tekstur på toppen.', 'price': '500 kr', 'time': '45 min', 'img': 'https://unsplash.com'},
-    {'name': 'Textured Lob & Layers', 'cat': 'DAME', 'tag': 'DAME • MODERNE', 'desc': 'Skulderlang oppklippet frisyre med naturlig fall.', 'price': '720 kr', 'time': '50 min', 'img': 'https://unsplash.com'},
-    {'name': 'Classic Scissor Cut', 'cat': 'HERRE', 'tag': 'HERRE • KLASSISK', 'desc': 'Naturlig og tidløs klipp utført med saks.', 'price': '450 kr', 'time': '30 min', 'img': 'https://unsplash.com'},
-    {'name': 'Long Layered Blowout', 'cat': 'DAME', 'tag': 'DAME • VOLUM', 'desc': 'Myke etasjer i langt hår kombinert med glansfull føn.', 'price': '790 kr', 'time': '60 min', 'img': 'https://unsplash.com'},
-    {'name': 'Textured French Crop', 'cat': 'HERRE', 'tag': 'HERRE • TREND', 'desc': 'Kort, strukturert topp med skarp pannelugg.', 'price': '500 kr', 'time': '45 min', 'img': 'https://unsplash.com'},
-    {'name': 'Curtain Bangs & Waves', 'cat': 'DAME', 'tag': 'DAME • ELEGANT', 'desc': 'Gardinslugg som rammer inn ansiktet med myke bølger.', 'price': '690 kr', 'time': '45 min', 'img': 'https://unsplash.com'},
+    {'name': 'Mid Skin Fade', 'cat': 'HERRE', 'tag': 'HERRE • POPULÆR', 'desc': 'Skarp fade på sidene med tekstur på toppen.', 'price': '500 kr', 'time': '45 min', 'img': 'assets/images/w2.jpg'},
+    {'name': 'Textured Lob & Layers', 'cat': 'DAME', 'tag': 'DAME • MODERNE', 'desc': 'Skulderlang oppklippet frisyre med naturlig fall.', 'price': '720 kr', 'time': '50 min', 'img': 'assets/images/m1.jpg'},
+    {'name': 'Classic Scissor Cut', 'cat': 'HERRE', 'tag': 'HERRE • KLASSISK', 'desc': 'Naturlig og tidløs klipp utført med saks.', 'price': '450 kr', 'time': '30 min', 'img': 'assets/images/m2.jpg'},
+    {'name': 'Long Layered Blowout', 'cat': 'DAME', 'tag': 'DAME • VOLUM', 'desc': 'Myke etasjer i langt hår kombinert med glansfull føn.', 'price': '790 kr', 'time': '60 min', 'img': 'assets/images/m3.jpg'},
+    {'name': 'Textured French Crop', 'cat': 'HERRE', 'tag': 'HERRE • TREND', 'desc': 'Kort, strukturert topp med skarp pannelugg.', 'price': '500 kr', 'time': '45 min', 'img': 'assets/images/w1.jpg'},
+    {'name': 'Curtain Bangs & Waves', 'cat': 'DAME', 'tag': 'DAME • ELEGANT', 'desc': 'Gardinslugg som rammer inn ansiktet med myke bølger.', 'price': '690 kr', 'time': '45 min', 'img': 'assets/images/w2.jpg'},
   ];
 
   @override
@@ -168,7 +168,7 @@ class _SalonHomeScreenState extends State<SalonHomeScreen> with SingleTickerProv
           clipBehavior: Clip.antiAlias,
           child: Row(
             children: [
-              SizedBox(width: 95, height: 105, child: Image.network(s['img']!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.content_cut, color: Color(0xFFD4AF37)))),
+              SizedBox(width: 95, height: 105, child: Image.asset(s['img']!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.content_cut, color: Color(0xFFD4AF37)))),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(10),
@@ -233,7 +233,7 @@ class _SalonHomeScreenState extends State<SalonHomeScreen> with SingleTickerProv
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: 200, width: double.infinity, child: Image.network(c['img']!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.content_cut, size: 40))),
+                    SizedBox(height: 200, width: double.infinity, child: Image.asset(c['img']!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.content_cut, size: 40))),
                     Padding(
                       padding: const EdgeInsets.all(14),
                       child: Column(

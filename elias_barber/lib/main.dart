@@ -47,6 +47,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     {'n': 'Barneklipp & Design', 'cat': 'BARN', 't': '40 min', 'pr': '400 kr', 'img': 'assets/images/k2.jpg'},
     {'n': 'Ungdomsklipp (13-18 år)', 'cat': 'UNGDOM', 't': '35 min', 'pr': '400 kr', 'img': 'assets/images/u1.jpg'},
     {'n': 'Ungdom Skin Fade', 'cat': 'UNGDOM', 't': '45 min', 'pr': '450 kr', 'img': 'assets/images/u2.jpg'},
+    {'n': 'Ungdomsklipp (13-18 år)', 'cat': 'UNGDOM', 't': '35 min', 'pr': '400 kr', 'img': 'assets/images/u1.jpg'},
+    {'n': 'Ungdom Skin Fade', 'cat': 'UNGDOM', 't': '45 min', 'pr': '450 kr', 'img': 'assets/images/u2.jpg'},
   ];
   List<Map<String, String>> bookings = [];
   final List<String> availableImages = ['assets/images/m1.jpg', 'assets/images/m2.jpg', 'assets/images/m3.jpg', 'assets/images/w1.jpg', 'assets/images/w2.jpg', 'assets/images/k1.jpg', 'assets/images/k2.jpg', 'assets/images/u1.jpg', 'assets/images/u2.jpg'];
@@ -310,7 +312,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: ['ALLE', 'HERRE', 'DAME', 'UNGDOM', 'BARN'].map((f) => Padding(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
                   child: ChoiceChip(label: Text(f), selected: _filter == f, selectedColor: const Color(0xFFD4AF37), onSelected: (_) => setState(() => _filter = f)),
                 )).toList(),
               )),

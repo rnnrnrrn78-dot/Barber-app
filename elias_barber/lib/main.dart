@@ -327,7 +327,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     margin: const EdgeInsets.only(bottom: 12),
                     child: Column(
                       children: [
-                        Image.asset(list[i]['img']!, height: 160, width: double.infinity, fit: BoxFit.cover),
+                        Image.asset(list[i]['img']!, height: 105, width: double.infinity, fit: BoxFit.cover),
                         ListTile(
                           title: Text(list[i]['n']!, style: const TextStyle(fontWeight: FontWeight.bold)),
                           subtitle: Text('${list[i]['t']} • ${list[i]['pr']}', style: const TextStyle(color: Color(0xFFD4AF37))),

@@ -9,7 +9,7 @@ class EliasBarberApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Elias Barber',
+      title: 'Elin’s dame og herrefrisør',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: const Color(0xFF0E0E10),
@@ -31,24 +31,26 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
   String _filter = 'ALLE';
+  String _galFilter = 'ALLE';
+  final List<String> natureImages = ['assets/images/n1.jpg', 'assets/images/n2.jpg', 'assets/images/n3.jpg', 'assets/images/n4.jpg'];
   String adminPin = '1234';
-  String salonName = 'ELIAS BARBER';
+  String salonName = 'Elin’s dame og herrefrisør';
   String salonAddress = 'Storgata 12, 4340 Bryne';
   String salonPhone = '+47 400 00 000';
   String openingHours = 'Man - Fre: 09:00 - 18:00\nLørdag: 10:00 - 15:00\nSøndag: Stengt';
 
   List<Map<String, String>> services = [
-    {'n': 'Herreklipp', 'cat': 'HERRE', 't': '30 min', 'pr': '450 kr', 'img': 'assets/images/m1.jpg'},
-    {'n': 'Skjeggtrim & Fade', 'cat': 'HERRE', 't': '45 min', 'pr': '550 kr', 'img': 'assets/images/m2.jpg'},
-    {'n': 'VIP Klipp & Vask', 'cat': 'HERRE', 't': '60 min', 'pr': '700 kr', 'img': 'assets/images/m3.jpg'},
-    {'n': 'Dameklipp & Styling', 'cat': 'DAME', 't': '60 min', 'pr': '750 kr', 'img': 'assets/images/w1.jpg'},
-    {'n': 'Farge & Kur', 'cat': 'DAME', 't': '90 min', 'pr': '1100 kr', 'img': 'assets/images/w2.jpg'},
-    {'n': 'Barneklipp (Gutt/Jente)', 'cat': 'BARN', 't': '30 min', 'pr': '350 kr', 'img': 'assets/images/k1.jpg'},
-    {'n': 'Barneklipp & Design', 'cat': 'BARN', 't': '40 min', 'pr': '400 kr', 'img': 'assets/images/k2.jpg'},
-    {'n': 'Ungdomsklipp (13-18 år)', 'cat': 'UNGDOM', 't': '35 min', 'pr': '400 kr', 'img': 'assets/images/u1.jpg'},
-    {'n': 'Ungdom Skin Fade', 'cat': 'UNGDOM', 't': '45 min', 'pr': '450 kr', 'img': 'assets/images/u2.jpg'},
-    {'n': 'Ungdomsklipp (13-18 år)', 'cat': 'UNGDOM', 't': '35 min', 'pr': '400 kr', 'img': 'assets/images/u1.jpg'},
-    {'n': 'Ungdom Skin Fade', 'cat': 'UNGDOM', 't': '45 min', 'pr': '450 kr', 'img': 'assets/images/u2.jpg'},
+    {'n': 'Herreklipp', 'cat': 'HERRE', 't': '30 min', 'pr': '', 'img': 'assets/images/m1.jpg'},
+    {'n': 'Skjeggtrim & Fade', 'cat': 'HERRE', 't': '45 min', 'pr': '', 'img': 'assets/images/m2.jpg'},
+    {'n': 'VIP Klipp & Vask', 'cat': 'HERRE', 't': '60 min', 'pr': '', 'img': 'assets/images/m3.jpg'},
+    {'n': 'Dameklipp & Styling', 'cat': 'DAME', 't': '60 min', 'pr': '', 'img': 'assets/images/w1.jpg'},
+    {'n': 'Farge & Kur', 'cat': 'DAME', 't': '90 min', 'pr': '', 'img': 'assets/images/w2.jpg'},
+    {'n': 'Barneklipp (Gutt/Jente)', 'cat': 'BARN', 't': '30 min', 'pr': '', 'img': 'assets/images/k1.jpg'},
+    {'n': 'Barneklipp & Design', 'cat': 'BARN', 't': '40 min', 'pr': '', 'img': 'assets/images/k2.jpg'},
+    {'n': 'Ungdomsklipp (13-18 år)', 'cat': 'UNGDOM', 't': '35 min', 'pr': '', 'img': 'assets/images/u1.jpg'},
+    {'n': 'Ungdom Skin Fade', 'cat': 'UNGDOM', 't': '45 min', 'pr': '', 'img': 'assets/images/u2.jpg'},
+    {'n': 'Ungdomsklipp (13-18 år)', 'cat': 'UNGDOM', 't': '35 min', 'pr': '', 'img': 'assets/images/u1.jpg'},
+    {'n': 'Ungdom Skin Fade', 'cat': 'UNGDOM', 't': '45 min', 'pr': '', 'img': 'assets/images/u2.jpg'},
   ];
   List<Map<String, String>> bookings = [];
   final List<String> availableImages = ['assets/images/m1.jpg', 'assets/images/m2.jpg', 'assets/images/m3.jpg', 'assets/images/w1.jpg', 'assets/images/w2.jpg', 'assets/images/k1.jpg', 'assets/images/k2.jpg', 'assets/images/u1.jpg', 'assets/images/u2.jpg'];
@@ -64,12 +66,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final p = await SharedPreferences.getInstance();
     setState(() {
       adminPin = p.getString('adminPin') ?? adminPin;
-      salonName = p.getString('salonName') ?? salonName;
+      salonName = p.getString('salonName_v2') ?? salonName;
       salonAddress = p.getString('salonAddress') ?? salonAddress;
       salonPhone = p.getString('salonPhone') ?? salonPhone;
       openingHours = p.getString('openingHours') ?? openingHours;
-      if (p.getString('services') != null) {
-        services = (jsonDecode(p.getString('services')!) as List).map((e) => Map<String, String>.from(e)).toList();
+      if (p.getString('services_v3') != null) {
+        services = (jsonDecode(p.getString('services_v3')!) as List).map((e) => Map<String, String>.from(e)).toList();
       }
       if (p.getString('bookings') != null) {
         bookings = (jsonDecode(p.getString('bookings')!) as List).map((e) => Map<String, String>.from(e)).toList();
@@ -80,11 +82,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Future<void> _saveData() async {
     final p = await SharedPreferences.getInstance();
     await p.setString('adminPin', adminPin);
-    await p.setString('salonName', salonName);
+    await p.setString('salonName_v2', salonName);
     await p.setString('salonAddress', salonAddress);
     await p.setString('salonPhone', salonPhone);
     await p.setString('openingHours', openingHours);
-    await p.setString('services', jsonEncode(services));
+    await p.setString('services_v3', jsonEncode(services));
     await p.setString('bookings', jsonEncode(bookings));
   }
   void _book(String name, String price) {
@@ -253,7 +255,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
   void _serviceDlg(int? idx, StateSetter setP) {
-    final s = idx != null ? services[idx] : {'n': '', 'cat': 'HERRE', 't': '30 min', 'pr': '500 kr', 'img': availableImages[0]};
+    final s = idx != null ? services[idx] : {'n': '', 'cat': 'HERRE', 't': '30 min', 'pr': '', 'img': availableImages[0]};
     final nC = TextEditingController(text: s['n']), tC = TextEditingController(text: s['t']), prC = TextEditingController(text: s['pr']);
     String cat = s['cat']!, img = availableImages.contains(s['img']) ? s['img']! : availableImages[0];
     showDialog(
@@ -342,11 +344,45 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ],
           ),
-          GridView.builder(
-            padding: const EdgeInsets.all(12),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10),
-            itemCount: availableImages.length,
-            itemBuilder: (_, i) => Image.asset(availableImages[i], fit: BoxFit.cover),
+          Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: ['ALLE', 'FRISYRER', 'NATUR & HAV'].map((gf) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: ChoiceChip(
+                      label: Text(gf),
+                      selected: _galFilter == gf,
+                      selectedColor: const Color(0xFFD4AF37),
+                      labelStyle: TextStyle(color: _galFilter == gf ? Colors.black : Colors.white, fontWeight: FontWeight.bold),
+                      onSelected: (_) => setState(() => _galFilter = gf),
+                    ),
+                  )).toList(),
+                ),
+              ),
+              Expanded(
+                child: Builder(
+                  builder: (_) {
+                    final gList = _galFilter == 'FRISYRER'
+                        ? availableImages
+                        : _galFilter == 'NATUR & HAV'
+                            ? natureImages
+                            : [...availableImages, ...natureImages];
+                    return GridView.builder(
+                      padding: const EdgeInsets.all(12),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10),
+                      itemCount: gList.length,
+                      itemBuilder: (_, i) => ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.asset(gList[i], fit: BoxFit.cover),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
           Center(child: Padding(padding: const EdgeInsets.all(20), child: Text('Velkommen til $salonName\nProfesjonell hårklipp og styling.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 18)))),
           ListView(
